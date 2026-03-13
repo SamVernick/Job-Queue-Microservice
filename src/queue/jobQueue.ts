@@ -1,6 +1,7 @@
 import Queue, { Job as BullJob } from 'bull';
 import * as dotenv from 'dotenv';
 import * as db from '../config/database';
+import { log, checkHealth } from '../logger';
 
 dotenv.config();
 
@@ -39,6 +40,8 @@ jobQueue.process(async (job: BullJob) => {
       await db.updateJob(job.data.id, { status: 'completed' });
     }
 
+    void log.info(`Job ${job.data.id} completed (action: ${job.data.action})`);
+    void checkHealth();
     return { success: true };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
@@ -46,6 +49,12 @@ jobQueue.process(async (job: BullJob) => {
 
     // Update job with error
     await db.updateJob(job.data.id, { status: 'failed', lastError: errorMessage });
+
+    const isFetchFailure = errorMessage.startsWith('HTTP ');
+    void (isFetchFailure
+      ? log.error(`Job ${job.data.id} fetch failed — ${errorMessage} (action: ${job.data.action})`)
+      : log.critical(`Job ${job.data.id} did not complete — ${errorMessage}`));
+    void checkHealth();
 
     throw error;
   }
