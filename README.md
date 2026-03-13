@@ -26,7 +26,7 @@ Job Executor (Webhook)
 
 1. **Clone the repository**
 ```bash
-cd /Users/samv/Developer/CS361/Job-Queue-Microservice
+git clone https://github.com/SamVernick/Job-Queue-Microservice.git
 ```
 
 2. **Install dependencies**
