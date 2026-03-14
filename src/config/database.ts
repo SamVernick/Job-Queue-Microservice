@@ -4,12 +4,25 @@ import { Job } from '../types';
 
 dotenv.config();
 
+function getEnvString(name: string, fallback = ''): string {
+  const value = process.env[name];
+  return typeof value === 'string' ? value : fallback;
+}
+
+function getEnvPort(name: string, fallback: number): number {
+  const raw = process.env[name];
+  if (!raw) return fallback;
+
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isNaN(parsed) ? fallback : parsed;
+}
+
 const pool = new Pool({
-  user: process.env.DATABASE_USER,
-  password: process.env.DATABASE_PASSWORD,
-  host: process.env.DATABASE_HOST,
-  port: parseInt(process.env.DATABASE_PORT || '5432'),
-  database: process.env.DATABASE_NAME,
+  user: getEnvString('DATABASE_USER'),
+  password: getEnvString('DATABASE_PASSWORD'),
+  host: getEnvString('DATABASE_HOST', 'localhost'),
+  port: getEnvPort('DATABASE_PORT', 5432),
+  database: getEnvString('DATABASE_NAME'),
 });
 
 interface JobRow {

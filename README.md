@@ -49,6 +49,12 @@ brew services start postgresql
 brew services start redis
 ```
 
+Or use one command that bootstraps local PostgreSQL/Redis for this project and then starts the API:
+
+```bash
+npm run dev:up
+```
+
 5. **Run the server**
 ```bash
 npm run dev
@@ -118,6 +124,12 @@ These tests validate route behavior (create/list/update/cancel and health) using
 
 ```bash
 npm run dev
+```
+
+For fresh local deployments, prefer:
+
+```bash
+npm run dev:up
 ```
 
 3. Verify health:
